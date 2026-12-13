@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'viewmodels/expense_viewmodel.dart';
+import 'screens/settings_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -94,10 +95,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         icon: Icons.pie_chart_outline,
         statusText: 'Michael\'s Budgets screen will go here.',
       ),
-      const _PlaceholderTab(
-        title: 'Settings & Accessibility',
-        icon: Icons.settings_outlined,
-        statusText: 'Victor\'s Settings screen will go here.',
+      const SettingsScreen(
       ),
     ];
 
