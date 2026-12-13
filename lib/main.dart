@@ -1,8 +1,12 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'viewmodels/expense_viewmodel.dart';
+import 'models/expense.dart';
+import 'screens/dashboard_screen.dart';
 import 'screens/settings_screen.dart';
+import 'viewmodels/expense_viewmodel.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -73,17 +77,24 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     );
   }
 
+  void _openExpenseDetailPlaceholder(Expense expense) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Detail screen for "${expense.title}" will be wired up next.'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<ExpenseViewModel>();
-
     final List<Widget> screens = [
-      _PlaceholderTab(
-        title: 'Dashboard',
-        icon: Icons.dashboard_outlined,
-        statusText: vm.isLoading
-            ? 'Loading SQLite database...'
-            : 'SQLite connected: ${vm.budgets.length} budget categories and ${vm.expenses.length} expenses loaded.',
+      DashboardScreen(
+        onViewAllTap: () {
+          setState(() {
+            _currentIndex = 1;
+          });
+        },
+        onExpenseTap: _openExpenseDetailPlaceholder,
       ),
       const _PlaceholderTab(
         title: 'Transaction History',
@@ -95,8 +106,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         icon: Icons.pie_chart_outline,
         statusText: 'Michael\'s Budgets screen will go here.',
       ),
-      const SettingsScreen(
-      ),
+      const SettingsScreen(),
     ];
 
     final List<String> titles = [
