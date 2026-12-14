@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'models/expense.dart';
 import 'screens/budget_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/expense_detail_screen.dart';
+import 'screens/expense_form_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/settings_screen.dart';
 import 'viewmodels/expense_viewmodel.dart';
@@ -69,20 +71,18 @@ class MainNavigationShell extends StatefulWidget {
 class _MainNavigationShellState extends State<MainNavigationShell> {
   int _currentIndex = 0;
 
-  void _openAddExpensePlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Add Expense screen will be wired up next.'),
+  void _openAddExpense() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const ExpenseFormScreen(),
       ),
     );
   }
 
-  void _openExpenseDetailPlaceholder(Expense expense) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Detail screen for "${expense.title}" will be wired up next.',
-        ),
+  void _openExpenseDetail(Expense expense) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ExpenseDetailScreen(expense: expense),
       ),
     );
   }
@@ -96,10 +96,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             _currentIndex = 1;
           });
         },
-        onExpenseTap: _openExpenseDetailPlaceholder,
+        onExpenseTap: _openExpenseDetail,
       ),
       HistoryScreen(
-        onExpenseTap: _openExpenseDetailPlaceholder,
+        onExpenseTap: _openExpenseDetail,
       ),
       const BudgetScreen(),
       const SettingsScreen(),
@@ -126,7 +126,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       ),
       floatingActionButton: _currentIndex == 0 || _currentIndex == 1
           ? FloatingActionButton.extended(
-        onPressed: _openAddExpensePlaceholder,
+        onPressed: _openAddExpense,
         icon: const Icon(Icons.add),
         label: const Text('Add Expense'),
       )
