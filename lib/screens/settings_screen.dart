@@ -1,10 +1,108 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../viewmodels/expense_viewmodel.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  int _aboutTapCount = 0;
+  DateTime? _lastAboutTap;
+
+  void _handleAboutTap() {
+    final now = DateTime.now();
+
+    // Reset the counter if more than 2 seconds pass between taps
+    if (_lastAboutTap == null ||
+        now.difference(_lastAboutTap!) > const Duration(seconds: 2)) {
+      _aboutTapCount = 1;
+    } else {
+      _aboutTapCount++;
+    }
+    _lastAboutTap = now;
+
+    if (_aboutTapCount >= 32) {
+      _aboutTapCount = 0;
+      _showTeamEasterEgg();
+    }
+  }
+
+  void _showTeamEasterEgg() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        final colorScheme = Theme.of(dialogContext).colorScheme;
+        final textTheme = Theme.of(dialogContext).textTheme;
+
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.celebration, color: colorScheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Built by Team MyTusin!',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    'assets/images/team_photo.jpeg',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      height: 180,
+                      alignment: Alignment.center,
+                      color: colorScheme.surfaceContainerHighest,
+                      child: const Text('Add assets/images/team_photo.jpg'),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Victor • Janet • Michael',
+                  style: textTheme.titleSmall?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'BWP3063 Mobile Applications Development • Sep 2026',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Future<void> _handleLoadSamples(BuildContext context) async {
     final vm = context.read<ExpenseViewModel>();
@@ -60,7 +158,6 @@ class SettingsScreen extends StatelessWidget {
     );
 
     if (confirmed != true || !context.mounted) return;
-
     final success = await vm.clearAllExpenses();
     if (!context.mounted) return;
 
@@ -85,7 +182,7 @@ class SettingsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _SectionHeader(title: 'Display & Accessibility'),
+        const _SectionHeader(title: 'Display & Accessibility'),
         Card(
           child: Column(
             children: [
@@ -159,7 +256,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        _SectionHeader(title: 'Budget Alerts'),
+        const _SectionHeader(title: 'Budget Alerts'),
         Card(
           child: SwitchListTile(
             secondary: const Icon(Icons.warning_amber_rounded),
@@ -172,7 +269,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        _SectionHeader(title: 'Local Data Management'),
+        const _SectionHeader(title: 'Local Data Management'),
         Card(
           child: Column(
             children: [
@@ -213,14 +310,16 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        _SectionHeader(title: 'About'),
-        const Card(
+        const _SectionHeader(title: 'About'),
+        Card(
+          clipBehavior: Clip.antiAlias,
           child: ListTile(
-            leading: Icon(Icons.account_balance_wallet_outlined),
-            title: Text('MyTusin — Personal Expense Tracker'),
-            subtitle: Text(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: const Text('MyTusin — Personal Expense Tracker'),
+            subtitle: const Text(
               'Version 1.0.0 • Offline-first Flutter app with SQLite storage',
             ),
+            onTap: _handleAboutTap,
           ),
         ),
       ],
@@ -230,7 +329,6 @@ class SettingsScreen extends StatelessWidget {
 
 class _SectionHeader extends StatelessWidget {
   final String title;
-
   const _SectionHeader({required this.title});
 
   @override
