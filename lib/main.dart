@@ -1,10 +1,10 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'models/expense.dart';
+import 'screens/budget_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/history_screen.dart';
 import 'screens/settings_screen.dart';
 import 'viewmodels/expense_viewmodel.dart';
 
@@ -80,7 +80,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   void _openExpenseDetailPlaceholder(Expense expense) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Detail screen for "${expense.title}" will be wired up next.'),
+        content: Text(
+          'Detail screen for "${expense.title}" will be wired up next.',
+        ),
       ),
     );
   }
@@ -96,16 +98,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         },
         onExpenseTap: _openExpenseDetailPlaceholder,
       ),
-      const _PlaceholderTab(
-        title: 'Transaction History',
-        icon: Icons.receipt_long_outlined,
-        statusText: 'Michael\'s History screen will go here.',
+      HistoryScreen(
+        onExpenseTap: _openExpenseDetailPlaceholder,
       ),
-      const _PlaceholderTab(
-        title: 'Monthly Budgets',
-        icon: Icons.pie_chart_outline,
-        statusText: 'Michael\'s Budgets screen will go here.',
-      ),
+      const BudgetScreen(),
       const SettingsScreen(),
     ];
 
@@ -164,46 +160,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             label: 'Settings',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final String statusText;
-
-  const _PlaceholderTab({
-    required this.title,
-    required this.icon,
-    required this.statusText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              statusText,
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }
